@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyNote - Your Premium Cloud Notebook</title>
+    <meta name="description" content="A simple, elegant, cloud-synced notepad application.">
+    <meta name="theme-color" content="#4CAF50">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="logo">
+                    <span class="material-icons-round">edit_note</span>
+                </div>
+                <h1>EasyNote</h1>
+            </div>
+
+            <div class="user-profile" id="user-profile">
+                <!-- Injected via JS -->
+                <button id="login-btn" class="btn btn-primary full-width">
+                    <span class="material-icons-round">login</span> Login with Gmail
+                </button>
+            </div>
+
+            <nav class="nav-links">
+                <button class="nav-item active" data-view="all-notes">
+                    <span class="material-icons-round">library_books</span> All Notes
+                </button>
+                <button class="nav-item" data-view="favorites">
+                    <span class="material-icons-round">star</span> Favorites
+                </button>
+                <button class="nav-item" id="new-note-btn">
+                    <span class="material-icons-round">add</span> New Note
+                </button>
+            </nav>
+
+            <div class="bottom-actions">
+                <button id="install-app-btn" class="btn btn-glass hidden">
+                    <span class="material-icons-round">download</span> Install App
+                </button>
+                <div class="theme-toggle">
+                    <span class="material-icons-round">light_mode</span>
+                    <label class="switch">
+                        <input type="checkbox" id="theme-switch">
+                        <span class="slider round"></span>
+                    </label>
+                    <span class="material-icons-round">dark_mode</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content (Editor) -->
+        <main class="main-content">
+            <header class="top-bar">
+                <button id="menu-toggle" class="icon-btn mobile-only">
+                    <span class="material-icons-round">menu</span>
+                </button>
+                <div class="note-title-container">
+                    <input type="text" id="note-title" placeholder="Untitled Note" disabled>
+                    <div class="save-status" id="save-status">Saved</div>
+                </div>
+                <div class="editor-actions">
+                    <button id="delete-note-btn" class="icon-btn danger" title="Delete Note" disabled>
+                        <span class="material-icons-round">delete</span>
+                    </button>
+                    <button id="share-note-btn" class="icon-btn" title="Share" disabled>
+                        <span class="material-icons-round">share</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="editor-container">
+                <!-- Toolbar -->
+                <div class="toolbar" id="toolbar">
+                    <button class="tool-btn" data-cmd="bold" title="Bold"><span
+                            class="material-icons-round">format_bold</span></button>
+                    <button class="tool-btn" data-cmd="italic" title="Italic"><span
+                            class="material-icons-round">format_italic</span></button>
+                    <button class="tool-btn" data-cmd="underline" title="Underline"><span
+                            class="material-icons-round">format_underlined</span></button>
+                    <div class="divider"></div>
+                    <button class="tool-btn" data-cmd="justifyLeft" title="Align Left"><span
+                            class="material-icons-round">format_align_left</span></button>
+                    <button class="tool-btn" data-cmd="justifyCenter" title="Align Center"><span
+                            class="material-icons-round">format_align_center</span></button>
+                    <button class="tool-btn" data-cmd="justifyRight" title="Align Right"><span
+                            class="material-icons-round">format_align_right</span></button>
+                    <div class="divider"></div>
+                    <button class="tool-btn" data-cmd="insertUnorderedList" title="Bullet List"><span
+                            class="material-icons-round">format_list_bulleted</span></button>
+                    <button class="tool-btn" id="insert-image-btn" title="Insert Image"><span
+                            class="material-icons-round">image</span></button>
+                </div>
+
+                <!-- Editable Area -->
+                <div id="editor" class="editor" contenteditable="true" placeholder="Start typing..."></div>
+
+                <div class="empty-state" id="empty-state">
+                    <span class="material-icons-round">note_add</span>
+                    <h2>Select a note or create a new one</h2>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Firebase SDKs (using UMD for simple HTML inclusion without bundler) -->
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore-compat.js"></script>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/editor.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW Registered!', reg))
+                    .catch(err => console.log('SW Failed!', err));
+
+                // Clean up any other service workers from previous projects if needed
+                navigator.serviceWorker.getRegistrations().then(registrations => {
+                    for (let registration of registrations) {
+                        // Keep current one
+                        if (registration.scope !== window.location.href) {
+                            // registration.unregister();
+                        }
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>
